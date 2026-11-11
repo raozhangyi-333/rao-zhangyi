@@ -1,17 +1,21 @@
 ﻿#include"Person.h"
 Person::Person() {}
-Person::Person(string name1, string id1,int max_borrow1) {
+Person::Person(string name1, string id1,int max_borrow1,string email1) {
 	name = name1;
 	id = id1;
 	max_borrow = max_borrow1;
+	email = email1;
 }//初始化信息
-string Person::getid()const {
+string Person::getid() const {
 	return id;
+}
+string Person::getemail() const{
+	return email;
 }
 int Person::getmax_borrow() const {
 	return max_borrow;
 }
-string Person::getname()const { 
+string Person::getname() const { 
 	return name; }
 void Person::setMaxBorrow(int v) { 
 	max_borrow = v; }
@@ -47,11 +51,30 @@ void Person::addBorrowRecord(Book* book, int count,
 	borrowList.push_back(r);
 }
 
-void Person::show() const{
-	cout << "name:" << name << endl;
-	cout << "id:" << id << endl;
-	cout << "max_borrow:" << max_borrow << endl;
+void Person::show(ostream& os) const{
+	os << "name:" << name << endl;
+	os << "id:" << id << endl;
+	os << "email:" << email << endl;
+	os << "max_borrow:" << max_borrow << endl;
+
+	// 已借未还总册数：遍历借阅记录累加
+	int borrowedCount = 0;
+	for (const auto& r : borrowList) {
+		borrowedCount += r.count;
+	}
+	os << "待归还书籍数量：" << borrowedCount << " 本" << endl;
+	os << "待缴费金额：" << overdue_fee << " 元" << endl;
 }//展示信息
+
+//==========修改个人信息（基类：改邮箱）=================
+void Person::modifyInfo() {
+	string newEmail;
+	cout << "请输入新的邮箱：";
+	cin >> newEmail;
+	email = newEmail;
+	cout << "邮箱修改成功！" << endl;
+}
+
 //==========借书行为=================
 void Person::borrowbook(Book& book, int borrownum) {
 	if (!book.isIdValid()) {
@@ -125,29 +148,23 @@ void Person::returnbook(Book& book, int returnNum) {
 		cout << "fail to return the book:《" << book.getname() << "》，您没有借阅本书！" << endl;
 		return;
 	}
-
 	int alreadyBorrow = borrowList[index].count;
 	if (returnNum > alreadyBorrow) {
 		cout << "fail to return the book : 《" << book.getname() << "》，您只借了" << alreadyBorrow << "本！" << endl;
 		return;
 	}
-	// 超期罚款
+	// ================超期罚款函数==============
 	year_month_day today = year_month_day{ floor<days>(system_clock::now()) };
 	long overdue = (sys_days(today) - sys_days(borrowList[index].dueDate)).count();
-	double fine = 0;
-	if (overdue >= 11)
-		fine = (10 * 0.05 + (overdue - 10) * 0.1) * returnNum;
+	double fine = calcOverdueFee(borrowList[index], returnNum);
 	if (fine > 0) {
-		overdue_fee += fine;  
+		overdue_fee += fine;
 		cout << "《" << book.getname() << "》超期 " << overdue
 			<< " 天，本次罚款 " << fine << " 元，累计欠费 " << overdue_fee << " 元！" << endl;
 	}
 
-	// 加库存、加额度
 	if (!isEResource) book.addstock(returnNum);
 	max_borrow += returnNum;
-
-	// 还清则删除这条记录，部分还则减数量
 	if (returnNum == alreadyBorrow) {
 		borrowList.erase(borrowList.begin() + index);
 	}
@@ -156,6 +173,17 @@ void Person::returnbook(Book& book, int returnNum) {
 	}
 	cout << "successed!" << endl;
 }
+
+//===============超期罚款计算===============
+// 超期≤10天免；超期≥11天 = 10×0.05 + (超期-10)×0.1，×归还册数
+double Person::calcOverdueFee(const BorrowRecord& record, int returnNum) const {
+	year_month_day today = year_month_day{ floor<days>(system_clock::now()) };
+	long overdue = (sys_days(today) - sys_days(record.dueDate)).count();
+	if (overdue >= 11)
+		return (10 * 0.05 + (overdue - 10) * 0.1) * returnNum;
+	return 0;
+}
+
 //===============罚款保存与读写行为===============
 double Person::getOverdueFee() const {
 	return overdue_fee;
@@ -166,6 +194,22 @@ void Person::setOverdueFee(double v) {
 void Person::clearOverdueFee() {
 	overdue_fee = 0;
 	cout << "欠费已清零！" << endl;
+}
+
+//========= 文件持久化=========
+// 写入顺序：类型码 id "姓名" max_borrow overdue_fee "email"
+void Person::writeToFile(ofstream& out) const {
+	out << persontype() << " " << id
+		<< " \"" << name << "\""
+		<< " " << max_borrow
+		<< " " << overdue_fee
+		<< " \"" << email << "\"";
+}
+void Person::readFromFile(ifstream& in) {
+	in >> id;
+	name = readQuoted(in);
+	in >> max_borrow >> overdue_fee;
+	email = readQuoted(in);
 }
 
 Person::~Person() {}

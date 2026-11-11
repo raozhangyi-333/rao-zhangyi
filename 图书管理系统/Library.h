@@ -1,5 +1,6 @@
 ﻿#include <iostream>
 #include <vector>
+#include <map>
 #include"EResource.h"
 #include"GeneralBook.h"
 #include"magazine.h"
@@ -7,12 +8,15 @@
 #include"Teacher.h"
 #include <string>
 #include"Person.h"
-#include "Book.h"   // 包含你的Book基类及派生类头文件
+#include "Book.h"  
 using namespace std;
 class Library {
 private:
     vector<Person*> PersonList;
     vector<Book*> BookList;
+    map<string, string> studentWhitelist;   // 学生白名单：学号→姓名
+    map<string, string> teacherWhitelist;   // 教师白名单：工号→姓名
+    Person* currentUser = nullptr;          // 当前登录用户
     // 核心数据：图书列表（基类指针容器）
 public:
     void addBook();       // 添加图书
@@ -23,6 +27,7 @@ public:
     void saveBooks();   // 保存所有图书到文件 books.txt
     void saveUsers();   // 保存所有用户到 users.txt
     void loadUsers();   // 读取用户
+    void loadWhitelist(); // 加载白名单
     void showMenu();//图书馆功能菜单
     void run();//系统主循环
     void borrowBook();
@@ -35,6 +40,7 @@ public:
     void showMenu_t();
     void showMenu_s();
     void runAdminMenu();   // 图书管理员系统（需密钥）
+    bool login(int userType);   // 登录：userType 与 persontype 一致，1=学生 2=教师，成功返回true
     void runTeacherMenu();       // 教师端功能菜单
     void runStudentMenu();       // 学生端功能菜单
     Library();

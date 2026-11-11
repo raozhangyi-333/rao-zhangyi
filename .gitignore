@@ -2,9 +2,33 @@
 # 此 .gitignore 文件已由 Microsoft(R) Visual Studio 自动创建。
 ################################################################################
 
+# ---- 用户个人/实验资料（不入库）----
 /C++实验指导书（001）.docx
 /_exp_guide_md.txt
 /_fileflow_同学_small.jpg
 /_fileflow_同学.jpg
-/x64/Debug
-/.vs/图书管理系统.slnx
+
+# ---- Visual Studio 编译产物 ----
+[Bb]in/
+[Oo]bj/
+x64/
+Debug/
+Release/
+*.obj
+*.pdb
+*.idb
+*.ilk
+*.ipdb
+*.iobj
+*.tlog
+*.log
+*.lastbuildstate
+*.dt.d.json
+*.dt.module.json
+*.dt.module.json.command
+
+# ---- VS 用户/解决方案个人设置 ----
+*.user
+*.suo
+*.userosscache
+.vs/
