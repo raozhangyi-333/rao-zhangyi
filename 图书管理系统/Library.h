@@ -14,22 +14,22 @@ class Library {
 private:
     vector<Person*> PersonList;
     vector<Book*> BookList;
-    map<string, string> studentWhitelist;   // 学生白名单：学号→姓名
-    map<string, string> teacherWhitelist;   // 教师白名单：工号→姓名
-    Person* currentUser = nullptr;          // 当前登录用户
-    // 核心数据：图书列表（基类指针容器）
+    struct StudentEntry { string name; string phone; };
+    map<string, StudentEntry> studentWhitelist;
+    map<string, string> teacherWhitelist;   
+    Person* currentUser = nullptr;        
 public:
     void addBook();       // 添加图书
     void searchBook();    // 查询图书
     void deleteBook();    // 删除图书
     void showAllBooks();  // 显示全部图书
-    void loadBooks();//读取图书
+    void loadBooks();           //读取图书
     void saveBooks();   // 保存所有图书到文件 books.txt
     void saveUsers();   // 保存所有用户到 users.txt
     void loadUsers();   // 读取用户
-    void loadWhitelist(); // 加载白名单
-    void showMenu();//图书馆功能菜单
-    void run();//系统主循环
+    void loadWhitelist(); 
+    void showMenu();         //图书馆功能菜单
+    void run();             //系统主循环
     void borrowBook();
     void returnBook();
     void searchUser();

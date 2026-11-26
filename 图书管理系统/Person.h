@@ -23,9 +23,6 @@ class Person
         vector<BorrowRecord> borrowList;
 public:
     Person();
-    double getOverdueFee() const;   // 查当前累计欠费
-    void setOverdueFee(double v);   // 加载文件时恢复欠费
-    void clearOverdueFee();         // 欠费清零
     Person(string name1, string id1,int max_borrow1,string email1);
     
     // 通用借阅行为
@@ -36,22 +33,25 @@ public:
     string getname()const;  
     string getemail()const;
     int getmax_borrow()const;
-    void setMaxBorrow(int v);         //加载时恢复剩余额度
    
     // 供文件保存读取借阅记录
     int getBorrowSize() const;        // 借了几种书
     Book* getBorrowBook(int i) const; // 第i种是哪本书
     int getBorrowNum(int i) const;    // 第i种借了几本
-    void addBorrowRecord(Book* book, int count);//供文件加载时重建借阅记录
+    void addBorrowRecord(Book* book, int count);
+    double getOverdueFee() const;   // 查当前累计欠费
+    //供文件加载时重建借阅记录
     int getBorrowDateY(int i) const;
     int getBorrowDateM(int i) const;
     int getBorrowDateD(int i) const;
     int getDueDateY(int i) const;
     int getDueDateM(int i) const;
     int getDueDateD(int i) const;
+    void setMaxBorrow(int v);         //加载时恢复剩余额度
     void addBorrowRecord(Book* book, int count,
         int by, int bm, int bd, int dy, int dm, int dd);
-  
+    void setOverdueFee(double v);   // 加载文件时恢复欠费
+    void clearOverdueFee();         // 欠费清零
     virtual void show(ostream& os) const;
     virtual int borrowDays() const;
     virtual void modifyInfo() = 0;   // 修改个人信息

@@ -16,7 +16,7 @@ void Teacher::show(ostream& os) const{
 
 //=========修改个人信息=========
 void Teacher::modifyInfo() {
-	Person::modifyInfo();              // 先改邮箱（基类字段）
+	Person::modifyInfo();              
 	string newDept;
 	cout << "请输入新的部门：";
 	cin >> newDept;
@@ -26,13 +26,13 @@ void Teacher::modifyInfo() {
 
 Teacher::~Teacher() {}
 
-//========= 文件持久化：先写基类共有字段，再追加部门 =========
+//========= 文件持久化 =========
 void Teacher::writeToFile(ofstream& out) const {
-	Person::writeToFile(out);              // id/name/max_borrow/fee/email
-	out << " \"" << t_department << "\"";  // 部门
+	Person::writeToFile(out);             
+	out << " \"" << t_department << "\"";  
 }
 void Teacher::readFromFile(ifstream& in) {
-	Person::readFromFile(in);              // 先读基类共有字段
+	Person::readFromFile(in);              
 	t_department = readQuoted(in);
 }
 int Teacher::persontype() const { return 2; }

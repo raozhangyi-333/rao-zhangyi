@@ -57,16 +57,28 @@ void Person::show(ostream& os) const{
 	os << "email:" << email << endl;
 	os << "max_borrow:" << max_borrow << endl;
 
-	// 已借未还总册数：遍历借阅记录累加
+	// 已借未还总册数
 	int borrowedCount = 0;
 	for (const auto& r : borrowList) {
 		borrowedCount += r.count;
 	}
 	os << "待归还书籍数量：" << borrowedCount << " 本" << endl;
+
+	// 逐条列出待归还书籍：书名、数量、应还日期
+	if (!borrowList.empty()) {
+		os << "---- 待归还书籍明细 ----" << endl;
+		for (int i = 0; i < (int)borrowList.size(); i++) {
+			os << "《" << borrowList[i].book->getname() << "》"
+				<< "  数量：" << borrowList[i].count << " 本"
+				<< "  应还日期：" << getDueDateY(i) << "-"
+				<< (getDueDateM(i) < 10 ? "0" : "") << getDueDateM(i) << "-"
+				<< (getDueDateD(i) < 10 ? "0" : "") << getDueDateD(i) << endl;
+		}
+	}
 	os << "待缴费金额：" << overdue_fee << " 元" << endl;
 }//展示信息
 
-//==========修改个人信息（基类：改邮箱）=================
+//==========修改个人信息=================
 void Person::modifyInfo() {
 	string newEmail;
 	cout << "请输入新的邮箱：";
@@ -175,12 +187,12 @@ void Person::returnbook(Book& book, int returnNum) {
 }
 
 //===============超期罚款计算===============
-// 超期≤10天免；超期≥11天 = 10×0.05 + (超期-10)×0.1，×归还册数
+// 西科大图书馆：超期≤10天免；超期≥11天 = 10×0.05 + (超期-10)×0.1，×归还册数
 double Person::calcOverdueFee(const BorrowRecord& record, int returnNum) const {
 	year_month_day today = year_month_day{ floor<days>(system_clock::now()) };
 	long overdue = (sys_days(today) - sys_days(record.dueDate)).count();
 	if (overdue >= 11)
-		return (10 * 0.05 + (overdue - 10) * 0.1) * returnNum;
+		return (10* 0.05 + (overdue - 10) * 0.1) * returnNum;
 	return 0;
 }
 

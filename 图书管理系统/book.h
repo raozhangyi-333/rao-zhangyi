@@ -41,12 +41,12 @@ public:
     virtual void show(ostream& os) const;
     virtual int bookkind() const = 0;// 返回图书类型码（1一般图书 / 2杂志 / 3电子资源）供给保存信息判断
     virtual void addbook_input() = 0; // 子类自己输入特有字段（多态）
-    // 文件持久化：基类写/读共有字段，子类 override 后追加自己的特有字段
+    // 文件持久化
     virtual void writeToFile(ofstream& out) const;   // 保存到文件（多态）
     virtual void readFromFile(ifstream& in);         // 从文件恢复（多态）
     virtual ~Book();
 
-    // 友元运算符重载：cout << *b 自动调 show(os)，多态分发
+    // 友元运算符重载，多态
     friend ostream& operator<<(ostream& os, const Book& b) {
         b.show(os);
         return os;

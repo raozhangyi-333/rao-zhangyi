@@ -10,16 +10,16 @@ Library::Library() {
 
 //=========加载白名单文件=========
 void Library::loadWhitelist() {
-    // 加载学生白名单
     ifstream sf("student.txt");
     if (sf.is_open()) {
-        string id, name;
+        string id, name, phone;
         while (sf >> id >> name) {
-            studentWhitelist[id] = name;
+            sf >> phone;  
+            studentWhitelist[id] = { name, phone };
         }
         sf.close();
     }
-    // 加载教师白名单
+    
     ifstream tf("teacher.txt");
     if (tf.is_open()) {
         string id, name;
@@ -82,7 +82,6 @@ void Library::addBook() {
         cout << "类型选择错误，添加失败！" << endl;
         return;
     }
-    // 多态：各自子类自己输入自己的特有字段（ISBN/期数/格式等）
     newBook->addbook_input();
     BookList.push_back(newBook);
     cout << "添加成功！" << endl;
@@ -98,7 +97,7 @@ void Library::searchBook() {
 
     for (const auto& book : BookList) {
         if (book->getid() == search) {
-            cout << *book;  // 友元运算符重载，多态展示
+            cout << *book;  
             found = true;
             break;
         }
@@ -117,7 +116,6 @@ void Library::deleteBook() {
 
     for (auto it = BookList.begin(); it != BookList.end(); ) {
         if ((*it)->getid() == search) {
-            // 先释放堆内存，再删除容器元素
             delete* it;
             it = BookList.erase(it);
             found = true;
@@ -139,9 +137,9 @@ void Library::showAllBooks() {
         cout << "当前没有任何图书！" << endl;
         return;
     }
-    cout << "========= 全部图书列表 =========" << endl;
+    cout << "=============全部图书列表============" << endl;
     for (const auto& b : BookList) {
-        cout << *b;   // 友元运算符重载：每种资源显示各自信息
+        cout << *b;   
         cout << "-----------------------------" << endl;
     }
     cout << "共 " << BookList.size() << " 本图书" << endl;
@@ -155,7 +153,7 @@ void Library::saveUsers() {
         return;
     }
     for (const auto& p : PersonList) {
-        p->writeToFile(fout);   // 多态：学生/教师自己写自己的字段（含类型码+major/department）
+        p->writeToFile(fout);   
 
         // 借阅记录：先写借了几种，再写 (图书id, 数量, 借期, 应还期)
         fout << " " << p->getBorrowSize();
@@ -187,11 +185,11 @@ void Library::loadUsers() {
         if (kind == 1)      np = new Student(); 
         else if (kind == 2) np = new Teacher();
         else
-        { //处理错误类型码：istream 的成员函数：从输入流里跳过（丢弃）字符，不往变量里读
+        { //处理错误类型码
             fin.ignore(numeric_limits<streamsize>::max(), '\n');
             continue;
         }
-        np->readFromFile(fin);   // 多态：+ major/department
+        np->readFromFile(fin);  
 
         // 读借阅记录：每一条按图书id在BookList里找回书，重建Book*
         int borrowSize;
@@ -226,10 +224,7 @@ void Library::saveBooks() {
 void Library::loadBooks() {
     ifstream fin("books.txt");
     if (!fin.is_open()) {
-        return;                          /*读取文件思路：
-                                            - 先读第一个数字kind（类型码 1/2/3）→ 决定new哪个子类
-                                            - 然后nb->readFromFile(fin)→ 把后面的字段一个个读进对象里
-                                            - `push_back进BookList`*/
+        return;                         
     }
     int kind;
     while (fin >> kind) {
@@ -248,7 +243,6 @@ void Library::loadBooks() {
 }
 
 //================查找工具函数============
-    // 按ID查找用户，找不到返回nullptr
     Person* Library::findUser(string id) {
         for (auto& user : PersonList)
         {
@@ -259,8 +253,6 @@ void Library::loadBooks() {
         }
         return nullptr;
     }
-
-    // 按ID查找图书，找不到返回nullptr
     Book* Library::findBook(int id) {
         for (auto& book : BookList) {
             if (book->getid() == id) {
@@ -280,11 +272,8 @@ void Library::loadBooks() {
         cin >> bookId;
         cout << "请输入借阅数量：";
         cin >> borrowNum;
-
-        // 复用工具函数查找
         Person* user = findUser(userId);
         Book* book = findBook(bookId);
-
         if (!user) {
             cout << "错误：未找到对应用户！" << endl;
             return;
@@ -293,8 +282,6 @@ void Library::loadBooks() {
             cout << "错误：未找到对应图书！" << endl;
             return;
         }
-
-        // 多态：自动匹配学生/教师的借阅规则
         user->borrowbook(*book, borrowNum);
     }
     //================系统内还书程序=========
@@ -319,12 +306,8 @@ void Library::loadBooks() {
             cout << "错误：未找到对应图书！" << endl;
             return;
         }
-
-        // 多态：自动匹配对应身份的归还逻辑
         user->returnbook(*book, returnNum);
-    }
-
-   
+    } 
 // =============系统主循环============
     void Library::run() {
         int choice;
@@ -394,7 +377,7 @@ bool Library::login(int userType) {
 
 // ================添加教师=============
 void Library::addTeacher() {
-    cout << "\n=== 注册教师账号 ===" << endl;
+    cout << "======= 注册教师账号======" << endl;
 
     string id, email, department;
     cout << "请输入工号：";
@@ -485,7 +468,7 @@ void Library::showMenu_s()
 }
 void Library::addStudent() {
     cout << "========注册学生账号=======" << endl;
-    string id, email, majorname;
+    string id, email, majorname, phone;
     cout << "请输入学号：";
     cin >> id;
     auto it = studentWhitelist.find(id);
@@ -493,9 +476,16 @@ void Library::addStudent() {
         cout << "学号 " << id << " 不在学生白名单中，无法注册！" << endl;
         return;
     }
-    string name = it->second;   // 从白名单取姓名
+    string name = it->second.name;   
     cout << "姓名：" << name << endl;
 
+    // 电话校验：白名单中该学号登记的电话必须和输入一致才可注册
+    cout << "请输入联系电话：";
+    cin >> phone;
+    if (!it->second.phone.empty() && phone != it->second.phone) {
+        cout << "电话号码与白名单登记信息不一致，无法注册！" << endl;
+        return;
+    }
     cout << "请输入联系邮箱：";
     cin >> email;
     cout << "请输入所在专业：";
@@ -580,7 +570,6 @@ void Library::runAdminMenu() {
         }
     }
 }
-
 Library::~Library() {
     for (auto book : BookList) {
         delete book;         

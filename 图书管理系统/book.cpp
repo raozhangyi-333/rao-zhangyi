@@ -60,7 +60,7 @@ bool Book::isIdValid()
 //判断id合法性
 Book::~Book() {}
 
-//========= 文件持久化：基类写/读共有字段 =========
+//========= 文件持久化 =========
 void Book::writeToFile(ofstream& out) const {
     out << bookkind() << " " << book_id
         << " \"" << book_name << "\""
